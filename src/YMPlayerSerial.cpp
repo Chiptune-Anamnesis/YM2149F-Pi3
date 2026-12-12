@@ -43,8 +43,11 @@ void YMPlayerSerialClass::update() {
         // Toggle activity LED on YM chip
         Ym.setLED(chip, !Ym.getLED(chip));
 
-        // Write PSG registers
+        // Write PSG registers. R13 = 0xFF means the envelope shape is
+        // unchanged (YM format): writing R13 restarts the envelope, so
+        // it is only written when the frame sets a shape.
         for (int i = 0; i < 14; ++i) {
+            if (i == 13 && buffer[14] == 0xFF) continue;
             Ym.write(chip, i, buffer[i + 1] & regMask[i]);
         }
     }
