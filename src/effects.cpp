@@ -96,6 +96,8 @@ uint8_t expressionVal[9] = {127,127,127,127,127,127,127,127,127};
 float expressionSmooth[9] = {127,127,127,127,127,127,127,127,127};
 
 bool portamentoOn[9] = {false};
+uint8_t ayMixer[9] = {1, 1, 1, 1, 1, 1, 1, 1, 1};
+uint8_t ayLevel[9] = {0};
 float portamentoSpeed[9] = {0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f, 0.05f};
 
 bool laserMode[9] = {false};
@@ -327,6 +329,8 @@ void resetAllControllers(uint8_t ch) {
 
   modWheel[ch] = 0;
   pitchBendSemis[ch] = 0;
+  ayMixer[ch] = 1;
+  ayLevel[ch] = 0;
   if (sampleModeGlobal) sampleBendMultiplier = 256;
   pitchEnvAmt[ch] = 0;
   pitchEnvPhase[ch] = 0;

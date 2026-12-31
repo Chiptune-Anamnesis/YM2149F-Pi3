@@ -67,6 +67,9 @@ void pitchBend(uint8_t ch, uint8_t lsb, uint8_t msb) {
 // CC & MESSAGE HANDLING
 // ============================================================================
 
+// CC 115: a chip's envelope period, bits 7-13, until CC 116 sends bits 0-6
+static uint8_t ayEnvPeriodMsb[3] = {0, 0, 0};
+
 void handleMidiMsg(uint8_t status, uint8_t d1, uint8_t d2) {
   uint8_t cmd = status & 0xF0;
   uint8_t incomingCh = status & 0x0F;
@@ -262,6 +265,23 @@ void handleMidiMsg(uint8_t status, uint8_t d1, uint8_t d2) {
               }
               break;
       case 85:  vibDelayMs[ch] = map(d2, 0, 127, 0, 2000); break;
+
+      // ================================================================
+      // AY voice controls (CC 112-117): what MIDI's notes can't say about
+      // an AY voice. CC 112-113 per channel, CC 114-117 the channel's chip.
+      // ================================================================
+      case 112: if (ch < 9) { ayMixer[ch] = d2 & 7; updatePitchMod(ch); } break;
+      case 113: if (ch < 9) { ayLevel[ch] = d2 > 15 ? 15 : d2; updatePitchMod(ch); } break;
+      case 114: if (ch < 9) ymSafeWrite(midiToChip[ch], 0x06, d2 > 31 ? 31 : d2); break;
+      case 115: if (ch < 9) ayEnvPeriodMsb[midiToChip[ch]] = d2; break;
+      case 116:
+              if (ch < 9) {
+                uint16_t period = (ayEnvPeriodMsb[midiToChip[ch]] << 7) | d2;
+                ymSafeWrite(midiToChip[ch], 0x0B, period & 0xFF);
+                ymSafeWrite(midiToChip[ch], 0x0C, period >> 8);
+              }
+              break;
+      case 117: if (ch < 9) ymSafeWrite(midiToChip[ch], 0x0D, d2 & 0x0F); break;
 
       // ================================================================
       // Voice Settings (CC 14-17) — applied to all 9 voices

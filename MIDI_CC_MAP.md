@@ -203,12 +203,34 @@ These affect the currently selected sample (last played or selected via CC 105).
 | 106 | Link Mode | 0-127 | 0-31=OFF, 32-63=CH1, 64-95=CH2, 96-127=ALL |
 | 107 | Voice Link Mask | 0-127 | Bitmask of linked voices (maps to 0-7) |
 
+## AY Voice Controls (CC 112-117)
+
+A note gives a voice a pitch and a volume: a square wave. AY music also mixes
+noise into notes (drums, breathy sounds), uses the hardware envelope as a
+voice's volume (buzz basses) and plays volumes 1-5, which the velocity curve
+can't reach. These controls add that, so a tracker's song can be played
+exactly over MIDI. They use CC numbers that MIDI leaves undefined, so a device
+or a DAW that doesn't know them ignores them, and nothing else changes.
+
+CC 112-113 are per channel and apply to the channel's voices. CC 114-117 set
+a register of the channel's chip: channels 1-3 chip 1, 4-6 chip 2, 7-9 chip 3.
+CC 121 and MIDI Start/Stop reset CC 112-113 to their defaults.
+
+| CC | Name | Value | Description |
+|----|------|-------|-------------|
+| 112 | Voice Mixer | 0-7 | 1 = tone, 2 = noise, 4 = hardware envelope as the volume; added together (3 = tone + noise). Default 1 (tone only) |
+| 113 | Voice Level | 0-15 | 1-15 = this exact YM volume level (velocity, expression, ADSR and tremolo don't apply). 0 = from the velocity (default) |
+| 114 | Chip Noise Period | 0-31 | Noise period (R6) of the channel's chip only (CC 17 sets all chips) |
+| 115 | Chip Env Period MSB | 0-127 | Envelope period bits 7-13 of the channel's chip; applied with CC 116 |
+| 116 | Chip Env Period LSB | 0-127 | Envelope period bits 0-6; writes the period (R11/R12) |
+| 117 | Chip Env Shape | 0-15 | Envelope shape (R13) of the channel's chip; restarts the envelope |
+
 ## System Messages
 
 | CC | Name | Description |
 |----|------|-------------|
 | 120 | All Sound Off | Silence all voices + clear FX state |
-| 121 | Reset Controllers | Reset all CC values to defaults + clear FX |
+| 121 | Reset Controllers | Reset all CC values to defaults (CC 112-113 included) + clear FX |
 | 123 | All Notes Off | Release all notes (respects sustain pedal) |
 
 ## Quick Reference by CC Number
@@ -239,7 +261,12 @@ These affect the currently selected sample (last played or selected via CC 105).
 | 28 | FX Enable | 54 | Harm Volume | 109 | Smpl Octave |
 | 29 | FX Type | 55 | Harm Octave | 110 | Smpl Length |
 | 30 | FX Routing | 56 | Gate Rate | 111 | Smpl Crush |
-| | | 57 | Gate Pattern | 120 | All Snd Off |
-| | | 58 | Gate Volume | 121 | Reset Ctrl |
-| | | 59 | Gate Duty | 123 | All Notes Off |
-| | | 60 | Gate Seed | | |
+| | | 57 | Gate Pattern | 112 | AY Mixer |
+| | | 58 | Gate Volume | 113 | AY Level |
+| | | 59 | Gate Duty | 114 | AY Noise |
+| | | 60 | Gate Seed | 115 | AY Env MSB |
+| | | | | 116 | AY Env LSB |
+| | | | | 117 | AY Env Shape |
+| | | | | 120 | All Snd Off |
+| | | | | 121 | Reset Ctrl |
+| | | | | 123 | All Notes Off |

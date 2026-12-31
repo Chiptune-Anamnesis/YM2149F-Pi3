@@ -32,6 +32,11 @@ extern uint8_t expressionVal[9];
 
 // --- Portamento ---
 extern bool portamentoOn[9];
+
+// AY voice controls (CC 112-113): what a channel's voices mix and how loud,
+// beyond the square wave a note gives. Default: tone only, the velocity's level.
+extern uint8_t ayMixer[9];   // CC 112: 1 tone, 2 noise, 4 hardware envelope
+extern uint8_t ayLevel[9];   // CC 113: 1-15 an exact YM level, 0 the velocity's
 extern float portamentoSpeed[9];
 
 // --- Laser Mode ---
