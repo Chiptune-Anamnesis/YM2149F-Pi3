@@ -247,6 +247,10 @@ RAM_FUNC void setVoice(uint8_t chip, uint8_t v, uint16_t per, uint8_t vol) {
       ? chip * 3 + v
       : voiceChan[chip][v] % 9;
 
+  // AY voice controls: CC 113 an exact level for the channel's voices
+  uint8_t ch = voiceChan[chip][v];
+  if (ch < 9 && ayLevel[ch]) vol = ayLevel[ch];
+
   // Apply per-voice max volume cap
   if (vol > voiceSettings[settingsIdx].maxVolume) {
     vol = voiceSettings[settingsIdx].maxVolume;
@@ -270,7 +274,16 @@ RAM_FUNC void setVoice(uint8_t chip, uint8_t v, uint16_t per, uint8_t vol) {
   }
   ym.write(chip, v*2, per & 0xFF);
   ym.write(chip, v*2 + 1, (per >> 8) & 0x0F);
-  ym.write(chip, 8 + v, vol & 0x0F);
+  // AY voice controls: CC 112 the channel's tone, noise and envelope
+  uint8_t mix = ch < 9 ? ayMixer[ch] : 1;
+  static uint8_t lastMix[3][3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};
+  if ((mix & 3) != (lastMix[chip][v] & 3)) {
+    // YM2149::setNoise: 0 tone and noise, 1 tone, 2 noise, 3 neither
+    static const uint8_t mode[4] = {3, 1, 2, 0};
+    ym.setNoise(chip, v, mode[mix & 3]);
+  }
+  lastMix[chip][v] = mix;
+  ym.write(chip, 8 + v, (mix & 4) ? 0x10 : (vol & 0x0F));
   ymBusBusy = false;
 }
 
